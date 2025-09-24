@@ -1,25 +1,103 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Remove Student</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Remove student</title>
+<style>
+  body {  
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    background: url('https://images.pexels.com/photos/267885/pexels-photo-267885.jpeg') no-repeat center center fixed;
+    background-size: cover;
+  }
+
+  form {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 20px 30px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    width: 320px;
+  }
+
+  h2 {
+    margin-bottom: 20px;
+  }
+
+  .form-row {
+    display: flex;
+    margin-bottom: 15px;
+    align-items: center;
+  }
+
+  label {
+    flex: 1;
+    text-align: left;
+    font-weight: bold;
+  }
+
+  input[type="text"] {
+    flex: 2;
+    padding: 6px 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+  }
+
+  button {
+    width: 100%;
+    padding: 10px;
+    background: #007BFF;
+    border: none;
+    color: white;
+    font-size: 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+
+  button:hover {
+    background: #0056b3;
+  }
+</style>
+<script>
+function removestudent(event) {
+  event.preventDefault();
+
+  const name = document.getElementById('name').value.trim();
+  const id = document.getElementById('id').value.trim();
+  const classCode = document.getElementById('class').value.trim();
+
+  if (!name || !id || !classCode) {
+    alert("Please fill in all fields.");
+    return;
+  }
+
+  alert(`Student removed:\nName: ${name}\nID: ${id}\nClass: ${classCode}`);
+  document.getElementById('studentForm').reset();
+}
+</script>
 </head>
 <body>
-  <h1>Remove Student</h1>
-  <table border="1">
-    <tr><th>ID</th><th>Name</th><th>Class</th><th>Action</th></tr>
-    {% for student in students %}
-    <tr>
-      <td>{{ student[0] }}</td>
-      <td>{{ student[1] }}</td>
-      <td>{{ student[2] }}</td>
-      <td>
-        <form method="post">
-          <input type="hidden" name="id" value="{{ student[0] }}">
-          <button type="submit">Remove</button>
-        </form>
-      </td>
-    </tr>
-    {% endfor %}
-  </table>
+<form id="studentForm" onsubmit="removestudent(event)">
+  <h2>Remove student</h2>
+  <div class="form-row">
+    <label for="name">Name:</label>
+    <input type="text" id="name" name="name" required />
+  </div>
+  <div class="form-row">
+    <label for="id">ID:</label>
+    <input type="text" id="id" name="id" required />
+  </div>
+  <div class="form-row">
+    <label for="class">Class:</label>
+    <input type="text" id="class" name="class" required />
+  </div>
+  <button type="submit">Remove student</button>
+</form>
 </body>
 </html>

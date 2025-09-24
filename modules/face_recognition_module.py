@@ -1,9 +1,13 @@
 import cv2
 import os
 import numpy as np
+import sqlite3
 
 STUDENT_IMAGES_DIR = "static/student_images/"
 RECOGNIZER_PATH = "trainer.yml"
+DB = "database.db"
+
+THRESHOLD = 49 # lower is stricter, higher means looser
 
 face_cascade = cv2.CascadeClassifier(
     cv2.data.haarcascades + 'haarcascade_frontalface_default.xml'
@@ -57,6 +61,10 @@ def train_recognizer():
     print("✅ Face recognizer trained and saved.")
 
 def recognize_face_and_get_id():
+    if not os.path.exists(RECOGNIZER_PATH):
+        print("❌ No trained model found — no students registered yet.")
+        return None
+
     recognizer = cv2.face.LBPHFaceRecognizer_create()
     recognizer.read(RECOGNIZER_PATH)
 
@@ -73,19 +81,28 @@ def recognize_face_and_get_id():
         for (x, y, w, h) in faces:
             face = gray[y:y+h, x:x+w]
             student_id, confidence = recognizer.predict(face)
-            print(f"Detected ID: {student_id}, Confidence: {confidence}")
 
-            if confidence < 70:
-                cam.release()
-                cv2.destroyAllWindows()
-                return str(student_id)
+            print(f"Predicted: {student_id}, Confidence: {confidence}")
 
-            cv2.rectangle(frame, (x,y), (x+w,y+h), (255,0,0), 2)
+            if confidence < THRESHOLD:
+                # Confirm the ID really exists
+                with sqlite3.connect(DB) as conn:
+                    c = conn.cursor()
+                    c.execute("SELECT * FROM students WHERE id = ?", (student_id,))
+                    row = c.fetchone()
+                    if row:
+                        cam.release()
+                        cv2.destroyAllWindows()
+                        return str(student_id)
+                    else:
+                        print(f"ID {student_id} not found in DB — rejecting match.")
+                        continue # skip, not valid
 
-        cv2.putText(frame, "Press ESC to cancel", (10, 30),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
+            cv2.rectangle(frame, (x,y), (x+w,y+h), (0,0,255), 2)
+            cv2.putText(frame, f"Unknown ({int(confidence)})", (x,y-10),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0,0,255), 2)
+
         cv2.imshow("Recognize Face", frame)
-
         if cv2.waitKey(1) & 0xFF == 27:
             break
 

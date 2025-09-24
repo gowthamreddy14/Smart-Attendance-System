@@ -1,20 +1,56 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Smart Attendance - Login</title>
+  <title>Smart Attendance Login</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-image: url('https://i.postimg.cc/MKLnNH2V/smart.jpg');
+      background-size: cover;
+      background-position: center;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+    .box {
+      background: rgba(0, 0, 0, 0.6);
+      padding: 30px;
+      border-radius: 10px;
+      width: 300px;
+      text-align: center;
+    }
+    input, button {
+      width: 100%;
+      margin-top: 15px;
+      padding: 15px;
+      border: none;
+      border-radius: 5px;
+      box-sizing: border-box;
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #45a049;
+    }
+  </style>
 </head>
 <body>
-  <h1>Smart Attendance System</h1>
-  <form method="post" action="/student_login">
-    <button type="submit">Student Login</button>
-  </form>
-  <h2>Admin Login</h2>
-<form method="POST" action="/admin_login" autocomplete="off">
-  <label>Username:</label>
-  <input type="text" name="username" required autocomplete="off"><br>
-  <label>Password:</label>
-  <input type="password" name="password" required autocomplete="new-password"><br>
-  <button>Admin Login</button>
-</form>
+  <div class="box">
+    <h2>Smart Attendance</h2>
+    <form method="post" action="/student_login">
+      <button type="submit">Student Login</button>
+    </form>
+    <form method="post" action="/admin_login" autocomplete="off">
+      <input type="text" name="username" placeholder="Admin Username" required autocomplete="off">
+      <input type="password" name="password" placeholder="Password" required autocomplete="new-password">
+      <button type="submit">Admin Login</button>
+    </form>
+  </div>
 </body>
 </html>

@@ -1,7 +1,68 @@
-<h1>Register Student</h1>
-<form method="post">
-  <label>ID (Number Only):</label><input name="id" type="number" required><br>
-  <label>Name:</label><input name="name" required><br>
-  <label>Class:</label><input name="class" required><br>
-  <button>Register & Capture Face</button>
-</form>
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Register Student</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      /* Background image from a URL */
+      background: url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1350&q=80S') no-repeat center center/cover;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+    }
+    form {
+      background: rgba(0, 0, 0, 0.6); /* dark overlay */
+      padding: 20px 30px;
+      border-radius: 8px;
+      width: 320px;
+      box-sizing: border-box;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      margin-bottom: 5px;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      border-radius: 4px;
+      border: none;
+      box-sizing: border-box;
+    }
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 10px;
+      background-color: #4CAF50;
+      border: none;
+      border-radius: 5px;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+  </style>
+</head>
+<body>
+  <form method="post">
+    <h1>Register Student</h1>
+    <label>ID (Number Only):</label>
+    <input name="id" type="number" required>
+    <label>Name:</label>
+    <input name="name" required>
+    <label>Class:</label>
+    <input name="class" required>
+    <button type="submit">Register & Capture Face</button>
+  </form>
+</body>
+</html>

@@ -1,7 +1,5 @@
 flask
-face_recognition
-opencv-python
+opencv-contrib-python
 numpy
 pandas
 openpyxl
-pillow
