@@ -7,6 +7,7 @@ from datetime import datetime
 app = Flask(__name__)
 DB = 'database.db'
 
+# -------------------- DATABASE INIT --------------------
 def init_db():
     with sqlite3.connect(DB) as conn:
         c = conn.cursor()
@@ -32,13 +33,14 @@ def init_db():
             )
         ''')
 
+        # default admin
         c.execute("SELECT COUNT(*) FROM admins")
         if c.fetchone()[0] == 0:
             c.execute("INSERT INTO admins (username, password) VALUES (?, ?)", ('admin', '14201'))
 
-
 init_db()
 
+# -------------------- AUTH --------------------
 @app.route('/')
 def home():
     return render_template('login.html')
@@ -62,10 +64,11 @@ def admin_login():
     else:
         return "❌ Invalid admin username or password!"
 
+# -------------------- STUDENT MGMT --------------------
 @app.route('/register_student', methods=['GET', 'POST'])
 def register_student():
     if request.method == 'POST':
-        student_id = int(request.form['id']) # Force numeric ID for LBPH!
+        student_id = int(request.form['id'])  # numeric ID
         name = request.form['name']
         class_name = request.form['class']
 
@@ -78,17 +81,30 @@ def register_student():
         return redirect(url_for('admin_dashboard'))
     return render_template('register_student.html')
 
+@app.route('/remove_student', methods=['GET', 'POST'])
+def remove_student():
+    with sqlite3.connect(DB) as conn:
+        c = conn.cursor()
+        if request.method == 'POST':
+            student_id = int(request.form['id'])
+            c.execute("DELETE FROM students WHERE id = ?", (student_id,))
+        c.execute("SELECT * FROM students")
+        students = c.fetchall()
+    return render_template('remove_student.html', students=students)
+
+# -------------------- DASHBOARD --------------------
 @app.route('/admin_dashboard')
 def admin_dashboard():
     return render_template('admin_dashboard.html')
 
+# -------------------- ATTENDANCE --------------------
 @app.route('/mark_attendance')
 def mark_attendance():
     student_id = frm.recognize_face_and_get_id()
     if student_id:
         now = datetime.now()
-        date_value = now.strftime('%Y-%m-%d') # ✅ convert to string
-        time_value = now.strftime('%H:%M:%S') # ✅ convert to string
+        date_value = now.strftime('%Y-%m-%d')
+        time_value = now.strftime('%H:%M:%S')
 
         with sqlite3.connect(DB) as conn:
             c = conn.cursor()
@@ -102,31 +118,95 @@ def mark_attendance():
     else:
         return "Face not recognized! Try again."
 
-@app.route('/remove_student', methods=['GET', 'POST'])
-def remove_student():
-    with sqlite3.connect(DB) as conn:
-        c = conn.cursor()
-        if request.method == 'POST':
-            student_id = int(request.form['id'])
-            c.execute("DELETE FROM students WHERE id = ?", (student_id,))
-        c.execute("SELECT * FROM students")
-        students = c.fetchall()
-    return render_template('remove_student.html', students=students)
-
-@app.route('/attendance_report')
+# -------------------- DAILY REPORT --------------------
+@app.route('/attendance_report', methods=['GET'])
 def attendance_report():
+    selected_class = request.args.get("class")
+
     with sqlite3.connect(DB) as conn:
-        df = pd.read_sql_query("SELECT * FROM attendance", conn)
-        if not df.empty:
-            daily = df.groupby(['student_id', 'date']).size().reset_index(name='count')
-            daily.to_excel('daily_attendance.xlsx', index=False)
+        df = pd.read_sql_query("""
+            SELECT a.student_id, s.name, s.class, a.date, a.time
+            FROM attendance a
+            JOIN students s ON a.student_id = s.id
+        """, conn)
 
-            df_students = pd.read_sql_query("SELECT * FROM students", conn)
-            df = df.merge(df_students, left_on='student_id', right_on='id')
-            df['month'] = pd.to_datetime(df['date']).dt.month
-            monthly = df.groupby(['class', 'month'])['student_id'].nunique().reset_index(name='students_present')
-            monthly.to_excel('monthly_attendance.xlsx', index=False)
-    return render_template('attendance_report.html')
+    if df.empty:
+        return render_template(
+            'attendance_report.html',
+            reports=None, classes=[], selected_class=None
+        )
 
+    # classes list
+    classes = sorted(df['class'].unique())
+
+    # filter
+    if selected_class:
+        df = df[df['class'] == selected_class]
+
+    # group by class+date → student names
+    grouped = (
+        df.groupby(['class', 'date'])['name']
+          .apply(lambda x: ", ".join(sorted(x.unique())))
+          .reset_index(name='students_present')
+    )
+
+    reports = grouped.to_dict(orient='records')
+
+    return render_template(
+        'attendance_report.html',
+        reports=reports,
+        classes=classes,
+        selected_class=selected_class
+    )
+
+# -------------------- MONTHLY REPORT --------------------
+@app.route('/monthly_report')
+def monthly_report():
+    selected_class = request.args.get("class")
+    selected_month = request.args.get("month")
+
+    with sqlite3.connect(DB) as conn:
+        df = pd.read_sql_query("""
+            SELECT a.student_id, s.name, s.class, a.date
+            FROM attendance a
+            JOIN students s ON a.student_id = s.id
+        """, conn)
+
+    if df.empty:
+        return render_template(
+            'monthly_report.html',
+            reports=None, classes=[], months=[], selected_class=None, selected_month=None
+        )
+
+    # extract month
+    df['month'] = pd.to_datetime(df['date']).dt.strftime('%Y-%m')
+
+    classes = sorted(df['class'].unique())
+    months = sorted(df['month'].unique())
+
+    if selected_class:
+        df = df[df['class'] == selected_class]
+    if selected_month:
+        df = df[df['month'] == selected_month]
+
+    # group by class+month+student → count unique days
+    grouped = (
+        df.groupby(['class', 'month', 'name'])['date']
+          .nunique()
+          .reset_index(name='days_present')
+    )
+
+    reports = grouped.to_dict(orient='records')
+
+    return render_template(
+        'monthly_report.html',
+        reports=reports,
+        classes=classes,
+        months=months,
+        selected_class=selected_class,
+        selected_month=selected_month
+    )
+
+# -------------------- MAIN --------------------
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)

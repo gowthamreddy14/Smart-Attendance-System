@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Monthly Attendance Report</title>
+    <style>
+        body { background: #f4f6f9; font-family: Arial, sans-serif; }
+        table { border-collapse: collapse; width: 80%; margin: 20px auto; }
+        th, td { border: 1px solid #444; padding: 8px; text-align: center; }
+        th { background: #2e7d32; color: white; }
+        h2 { text-align: center; color: #1b5e20; }
+        form { text-align: center; margin: 20px; }
+        .back-btn { display: inline-block; margin: 10px auto; text-align:center; }
+        .back-btn button {
+            padding:8px 16px; border-radius:6px;
+            background:#1a237e; color:white; border:none; cursor:pointer;
+        }
+    </style>
+</head>
+<body>
+    <h2>📅 Monthly Student-wise Attendance</h2>
+
+    <!-- Back Button -->
+    <div class="back-btn">
+        <a href="/admin_dashboard"><button>⬅ Back to Dashboard</button></a>
+    </div>
+
+    <!-- Filters -->
+    <form method="get" action="{{ url_for('monthly_report') }}">
+        <label for="class">Select Class:</label>
+        <select name="class" id="class">
+            <option value="">All Classes</option>
+            {% for c in classes %}
+                <option value="{{ c }}" {% if selected_class == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="month">Select Month:</label>
+        <select name="month" id="month">
+            <option value="">All Months</option>
+            {% for m in months %}
+                <option value="{{ m }}" {% if selected_month == m %}selected{% endif %}>{{ m }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Filter</button>
+    </form>
+
+    {% if reports %}
+    <table>
+        <tr>
+            <th>Class</th>
+            <th>Month</th>
+            <th>Student</th>
+            <th>Days Present</th>
+        </tr>
+        {% for r in reports %}
+        <tr>
+            <td>{{ r.class }}</td>
+            <td>{{ r.month }}</td>
+            <td>{{ r.name }}</td>
+            <td>{{ r.days_present }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p style="text-align:center;">No attendance records available.</p>
+    {% endif %}
+</body>
+</html>

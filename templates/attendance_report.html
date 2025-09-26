@@ -1,77 +1,59 @@
 <!DOCTYPE html>
-<!-- saved from url=(0064)file:///C:/xampp/htdocs/labprgs/Downloads/attendance_report.html -->
-<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-  <title>Attendance Report</title>
-  <style>
-    /* Background setup */
-    body {
-      background-image: url('https://i.postimg.cc/m2Scj4TW/Screenshot-2025-07-28-152800.png');
-      background-size: cover;
-      background-repeat: no-repeat;
-      background-position: center;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    /* Main container */
-    .container {
-      background-color: rgba(81, 75, 75, 0.9);
-      padding: 40px;
-      border-radius: 20px;
-      box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
-      max-width: 600px;
-      width: 90%;
-      text-align: center;
-    }
-
-    h1 {
-      font-size: 36px;
-      color: #f8f9fa;
-      margin-bottom: 20px;
-    }
-
-    h4 {
-      font-size: 18px;
-      color: #f7f2f2;
-      margin-bottom: 10px;
-    }
-
-    .icon {
-      font-size: 50px;
-      color: #28a745;
-      margin-bottom: 20px;
-    }
-
-    /* Button style (optional) */
-    .download-btn {
-      background-color: #007bff;
-      color: #fff;
-      padding: 12px 24px;
-      font-size: 16px;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: 0.3s;
-      margin-top: 15px;
-    }
-
-    .download-btn:hover {
-      background-color: #0056b3;
-    }
-  </style>
+<html>
+<head>
+    <title>Daily Attendance Report</title>
+    <style>
+        body { background: #f4f6f9; font-family: Arial, sans-serif; }
+        table { border-collapse: collapse; width: 80%; margin: 20px auto; }
+        th, td { border: 1px solid #444; padding: 8px; text-align: center; }
+        th { background: #1565c0; color: white; }
+        h2 { text-align: center; color: #0d47a1; }
+        form { text-align: center; margin: 20px; }
+        td.names { text-align: left; }
+        .back-btn { display: inline-block; margin: 10px auto; text-align:center; }
+        .back-btn button {
+            padding:8px 16px; border-radius:6px;
+            background:#1a237e; color:white; border:none; cursor:pointer;
+        }
+    </style>
 </head>
 <body>
-  <div class="container">
-    <div class="icon">📊</div>
-    <h1>Attendance Report</h1>
-    <h4>✅ Daily &amp; Monthly reports generated</h4>
-    <h4>📁 Files saved automatically in your project folder as Excel files.</h4>
-  </div>
+    <h2>📆 Daily Attendance Report</h2>
 
+    <!-- Back Button -->
+    <div class="back-btn">
+        <a href="/admin_dashboard"><button>⬅ Back to Dashboard</button></a>
+    </div>
 
-</body></html>
+    <!-- Class Filter -->
+    <form method="get" action="{{ url_for('attendance_report') }}">
+        <label for="class">Select Class:</label>
+        <select name="class" id="class">
+            <option value="">All Classes</option>
+            {% for c in classes %}
+                <option value="{{ c }}" {% if selected_class == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Filter</button>
+    </form>
+
+    {% if reports %}
+    <table>
+        <tr>
+            <th>Class</th>
+            <th>Date</th>
+            <th>Present Students</th>
+        </tr>
+        {% for r in reports %}
+        <tr>
+            <td>{{ r.class }}</td>
+            <td>{{ r.date }}</td>
+            <td class="names">{{ r.students_present }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p style="text-align:center;">No attendance records available.</p>
+    {% endif %}
+</body>
+</html>
